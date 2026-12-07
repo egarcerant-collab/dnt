@@ -1,5 +1,5 @@
 import 'server-only';
-import { RED_PRESTADORES } from './dnt/asignacion';
+import { NIT_RED, RED_PRESTADORES } from './dnt/asignacion';
 import { digitoVerificacion, separarNit } from './nit';
 import { ipsCanonica } from './dnt/catalogo';
 import { leerExcel } from './dnt/excel-source';
@@ -96,10 +96,21 @@ export async function listarPrestadores(): Promise<Prestador[]> {
   const sugeridos = await nitsDesdeSivigila();
   let cambios = false;
 
-  // Red vigente: solo estos cinco prestadores. Se crean si faltan.
+  // Red vigente: solo estos prestadores. Se crean si faltan; si estaban fuera de la red, se reactivan.
   for (const ips of RED_PRESTADORES) {
-    if (porIps.has(ips)) continue;
-    const s = sugeridos.get(ips);
+    const existente = porIps.get(ips);
+    if (existente) {
+      if (existente.fueraDeRed) {
+        Object.assign(existente, { activo: true, fueraDeRed: false, actualizadoEn: new Date().toISOString() });
+        cambios = true;
+      }
+      if (!existente.nit && NIT_RED[ips]) {
+        Object.assign(existente, NIT_RED[ips], { actualizadoEn: new Date().toISOString() });
+        cambios = true;
+      }
+      continue;
+    }
+    const s = NIT_RED[ips] ?? sugeridos.get(ips);
     porIps.set(ips, { ips, nit: s?.nit ?? '', dv: s?.dv ?? '', activo: true, nitConfirmado: false, actualizadoEn: new Date().toISOString() });
     cambios = true;
   }

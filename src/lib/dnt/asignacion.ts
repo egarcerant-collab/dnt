@@ -3,11 +3,11 @@ import { etniaDe } from './filtros';
 import type { Caso } from './types';
 
 /**
- * Red de prestadores vigente (desde octubre de 2026): cinco prestadores con territorios definidos.
+ * Red de prestadores vigente: seis prestadores con territorios definidos (Mundo Medic desde diciembre de 2026).
  * El IPS de la columna X del Excel se reemplaza por el prestador del territorio; las correcciones
  * manuales (Mover registro) tienen prioridad sobre esta regla.
  */
-export const RED_PRESTADORES = ['DUSAKAWI IPS', 'WINTUKWA IPS', 'KANKUAMA IPSI', 'GRUPO IMB', 'FUNDACION SUMA'] as const;
+export const RED_PRESTADORES = ['DUSAKAWI IPS', 'WINTUKWA IPS', 'KANKUAMA IPSI', 'GRUPO IMB', 'FUNDACION SUMA', 'MUNDO MEDIC IPS SAS'] as const;
 export type PrestadorRed = (typeof RED_PRESTADORES)[number];
 
 /** Nombre para mostrar de cada prestador. */
@@ -17,6 +17,12 @@ export const NOMBRE_PRESTADOR: Record<PrestadorRed, string> = {
   'KANKUAMA IPSI': 'Kankuama IPSI',
   'GRUPO IMB': 'Grupo IMB',
   'FUNDACION SUMA': 'Fundación Suma',
+  'MUNDO MEDIC IPS SAS': 'Mundo Medic IPS S.A.S',
+};
+
+/** NIT conocido de prestadores de la red (se precarga al crear el prestador). */
+export const NIT_RED: Partial<Record<PrestadorRed, { nit: string; dv: string }>> = {
+  'MUNDO MEDIC IPS SAS': { nit: '901534837', dv: '8' },
 };
 
 // Municipio (clave compacta) → prestador
@@ -43,7 +49,7 @@ const POR_MUNICIPIO: Record<string, PrestadorRed> = {
   CIENAGA: 'FUNDACION SUMA',
   ARACATACA: 'FUNDACION SUMA',
   SANTAMARTA: 'FUNDACION SUMA',
-  SABANASDESANANGEL: 'FUNDACION SUMA',
+  SABANASDESANANGEL: 'MUNDO MEDIC IPS SAS',
   FUNDACION: 'FUNDACION SUMA',
 };
 
