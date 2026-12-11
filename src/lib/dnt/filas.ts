@@ -20,6 +20,7 @@ export interface FilaCaso {
   ultimoControl: string | null;
   ultimaClasificacion: string;
   ultimoZ: number | null;
+  perimetroBraquial: number | null;
   nControles: number;
   alertas: TipoAlerta[];
 }
@@ -44,6 +45,7 @@ export function aFila(c: Caso): FilaCaso {
     ultimoControl: ultimo?.fecha ?? null,
     ultimaClasificacion: ultimo?.clasificacion ?? c.clasificacionIngreso,
     ultimoZ: ultimo?.zPesoTalla ?? c.zIngreso,
+    perimetroBraquial: [...conFecha].reverse().find(k => k.perimetroBraquial != null)?.perimetroBraquial ?? c.perimetroBraquial,
     nControles: c.controles.length,
     alertas: c.alertas,
   };

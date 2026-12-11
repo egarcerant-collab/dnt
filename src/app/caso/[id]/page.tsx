@@ -146,7 +146,7 @@ export default async function DetalleCaso({ params }: { params: Promise<{ id: st
             <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-3 py-2">#</th><th className="px-3 py-2">Fecha</th><th className="px-3 py-2">Peso</th>
-                <th className="px-3 py-2">Talla</th><th className="px-3 py-2">Z P/T</th><th className="px-3 py-2">Clasificación</th>
+                <th className="px-3 py-2">Talla</th><th className="px-3 py-2">Perímetro braquial</th><th className="px-3 py-2">Z P/T</th><th className="px-3 py-2">Clasificación</th>
                 <th className="px-3 py-2">Manejo / Tratamiento</th><th className="px-3 py-2">Energía FTLC</th><th className="px-3 py-2">Medicamento</th>
                 <th className="px-3 py-2">Resultado</th><th className="px-3 py-2">Observaciones</th><th className="px-3 py-2">IPS / Profesional</th><th className="px-3 py-2">HC</th><th className="px-3 py-2">Origen</th>
               </tr>
@@ -158,6 +158,7 @@ export default async function DetalleCaso({ params }: { params: Promise<{ id: st
                   <td className="px-3 py-2 whitespace-nowrap">{formatoFecha(k.fecha)}</td>
                   <td className="px-3 py-2">{k.peso ?? '—'}</td>
                   <td className="px-3 py-2">{k.talla ?? '—'}</td>
+                  <td className="px-3 py-2">{k.perimetroBraquial != null ? `${k.perimetroBraquial} cm` : '—'}</td>
                   <td className="px-3 py-2">{k.zPesoTalla?.toFixed(2) ?? '—'}</td>
                   <td className="px-3 py-2">{k.clasificacion || '—'}</td>
                   <td className="px-3 py-2 text-xs">{k.manejo || '—'}<span className="block text-slate-500">{k.tratamiento || ''}</span></td>

@@ -47,6 +47,7 @@ export interface Control {
   ips: string; // IPS que realiza el seguimiento
   observaciones: string;
   profesional: string; // profesional que presta la atención (extramural/intramural)
+  perimetroBraquial?: number | null; // perímetro braquial en cm (registrado en la app)
   manejo?: string; // manejo actual (formulario SIVIGILA de seguimiento)
   tratamiento?: string; // tratamiento: lactancia/relactancia, FTLC u otro (¿cuál?)
   origen: 'excel' | 'app';
@@ -128,6 +129,7 @@ export interface NuevoControlInput {
   ips: string;
   observaciones: string;
   profesional: string;
+  perimetroBraquial?: number | null;
   manejo?: string;
   tratamiento?: string;
   estado?: Estado;

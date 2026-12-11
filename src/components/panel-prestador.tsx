@@ -136,6 +136,7 @@ export function PanelPrestador({ filas: todas, fechaCorte }: { filas: FilaCaso[]
                 <th className="px-3 py-2">Edad</th>
                 <th className="px-3 py-2">Municipio</th>
                 <th className="px-3 py-2">Tipo de DNT</th>
+                <th className="px-3 py-2">Perímetro braquial</th>
                 <th className="px-3 py-2">Estado</th>
                 <th className="px-3 py-2">Último control</th>
                 <th className="px-3 py-2">Alertas</th>
@@ -154,6 +155,7 @@ export function PanelPrestador({ filas: todas, fechaCorte }: { filas: FilaCaso[]
                     <td className="px-3 py-2">{f.edadMeses != null ? `${f.edadMeses} m` : '—'}</td>
                     <td className="px-3 py-2">{f.municipio}</td>
                     <td className="px-3 py-2"><SeveridadBadge severidad={f.severidad} /></td>
+                    <td className="px-3 py-2 whitespace-nowrap">{f.perimetroBraquial != null ? `${f.perimetroBraquial} cm` : '—'}</td>
                     <td className="px-3 py-2"><EstadoBadge estado={f.estado} z={f.ultimoZ} clave={f.semaforo} /></td>
                     <td className="px-3 py-2">
                       {f.ultimoControl ? (
@@ -175,7 +177,7 @@ export function PanelPrestador({ filas: todas, fechaCorte }: { filas: FilaCaso[]
                 );
               })}
               {!visibles.length && (
-                <tr><td colSpan={8}className="px-3 py-10 text-center text-slate-500">No hay casos en esta vista.</td></tr>
+                <tr><td colSpan={9}className="px-3 py-10 text-center text-slate-500">No hay casos en esta vista.</td></tr>
               )}
             </tbody>
           </table>
