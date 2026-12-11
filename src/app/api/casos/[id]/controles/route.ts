@@ -18,7 +18,7 @@ function validar(b: any): NuevoControlInput | string {
   if (!txt(b.resultado, 1).length) return 'Describe el resultado del seguimiento';
   if (!txt(b.profesional, 1).length) return 'Indica el profesional que presta la atención';
   if (b.estado && !ESTADOS.includes(b.estado)) return 'Estado inválido';
-  if (b.perimetroBraquial != null && b.perimetroBraquial !== '' && !(Number(b.perimetroBraquial) >= 5 && Number(b.perimetroBraquial) <= 30)) return 'Perímetro braquial fuera de rango (5–30 cm)';
+  if (!(Number(b.perimetroBraquial) >= 5 && Number(b.perimetroBraquial) <= 30)) return 'Registra el perímetro braquial (5–30 cm)';
   if (b.manejo && !(MANEJOS as readonly string[]).includes(b.manejo)) return 'Manejo actual inválido';
   if (b.tratamiento && !(TRATAMIENTOS as readonly string[]).includes(b.tratamiento)) return 'Tratamiento inválido';
   if (b.tratamiento === 'OTRO' && !txt(b.tratamientoOtro, 1).length) return 'Indica cuál es el otro tratamiento';
@@ -26,7 +26,7 @@ function validar(b: any): NuevoControlInput | string {
     fecha: b.fecha,
     peso: b.peso,
     talla: b.talla,
-    perimetroBraquial: b.perimetroBraquial != null && b.perimetroBraquial !== '' ? Number(b.perimetroBraquial) : null,
+    perimetroBraquial: Number(b.perimetroBraquial),
     zPesoTalla: b.zPesoTalla,
     clasificacion: txt(b.clasificacion, 80),
     energia: txt(b.energia, 60),

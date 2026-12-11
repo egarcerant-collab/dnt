@@ -103,7 +103,7 @@ export function FormControl({ casoId, profesional, ips, estadoActual, numeroSigu
         fecha: fd.get('fecha'),
         peso: num(fd.get('peso')),
         talla: num(fd.get('talla')),
-        perimetroBraquial: fd.get('perimetroBraquial') ? num(fd.get('perimetroBraquial')) : null,
+        perimetroBraquial: num(fd.get('perimetroBraquial')),
         zPesoTalla: zNum,
         clasificacion: fd.get('clasificacion') || sugerida,
         energia: fd.get('energia'),
@@ -157,7 +157,7 @@ export function FormControl({ casoId, profesional, ips, estadoActual, numeroSigu
         <Campo label="Fecha de consulta *"><input type="date" name="fecha" max={hoy} defaultValue={hoy} required className="input" onChange={e => setMedidas(m => ({ ...m, fecha: e.target.value }))} /></Campo>
         <Campo label="Peso en kilos (un decimal) *"><input name="peso" onChange={e => setMedidas(m => ({ ...m, peso: e.target.value }))} inputMode="decimal" required pattern="\d{1,2}([.,]\d)?" placeholder="Ej: 9.4" className="input" /></Campo>
         <Campo label="Talla en cm (un decimal) *"><input name="talla" onChange={e => setMedidas(m => ({ ...m, talla: e.target.value }))} inputMode="decimal" required pattern="\d{2,3}([.,]\d)?" placeholder="Ej: 78.5" className="input" /></Campo>
-        <Campo label="Perímetro braquial (cm)"><input name="perimetroBraquial" inputMode="decimal" pattern="\d{1,2}([.,]\d)?" placeholder="Ej: 11.5" className="input" /></Campo>
+        <Campo label="Perímetro braquial (cm) *"><input name="perimetroBraquial" required inputMode="decimal" pattern="\d{1,2}([.,]\d)?" placeholder="Ej: 11.5" className="input" /></Campo>
         <Campo label="Puntaje Z (peso/talla) *">
           <input value={z} onChange={e => { setZManual(true); setZ(e.target.value); }} inputMode="decimal" required pattern="-?\d([.,]\d{1,4})?" placeholder="Ej: -2.35" className="input" />
           {zOms != null && <span className="text-xs text-slate-500">Calculado con tablas OMS: <b>{zOms}</b>{zManual && String(zOms) !== z ? ' (modificado a mano)' : ''}</span>}
