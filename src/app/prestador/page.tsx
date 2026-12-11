@@ -47,7 +47,8 @@ export default async function VistaPrestador({ searchParams }: { searchParams: P
           </Link>
         )}
         <PanelPrestador key={ips} filas={filas} fechaCorte={base.fechaCorte} />
-        {ips && <ReportesNominales grupos={await gruposPrimerNivel(ips)} mostrarRuta={false} />}
+        {/* Solo la EPSI ve y descarga el reporte nominal; el prestador no */}
+        {ips && sesion.rol !== 'prestador' && <ReportesNominales grupos={await gruposPrimerNivel(ips)} mostrarRuta={false} />}
       </main>
     </>
   );
