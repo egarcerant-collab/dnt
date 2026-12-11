@@ -17,11 +17,11 @@ const ARCHIVO_DIRECTORIO = 'directorio-primaria.json';
 const ARCHIVO_AVISOS = 'avisos-primaria.json';
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Directorio = Record<string, { correos: string[]; actualizado: string; por: string }>;
+type Directorio = Record<string, { correos: string[]; whatsapp?: string; actualizado: string; por: string }>;
 type Avisos = Record<string, { ips: string; fecha: string }[]>; // casoId → avisos enviados
 
 export interface NinoAviso { id: string; documento: string; nombre: string; municipio: string; notificacion: string | null; ruta: string; avisado: string | null }
-export interface IpsPrimaria { ips: string; correos: string[]; ninos: NinoAviso[]; pendientes: number }
+export interface IpsPrimaria { ips: string; correos: string[]; whatsapp: string; ninos: NinoAviso[]; pendientes: number; textoWhatsApp: string }
 
 const nombreRuta = (ips: string) => NOMBRE_PRESTADOR[ips as PrestadorRed] ?? ips;
 const dmy = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '—');
@@ -30,13 +30,15 @@ export async function leerDirectorio(): Promise<Directorio> {
   return (await getStore().leer<Directorio>(ARCHIVO_DIRECTORIO)) ?? {};
 }
 
-export async function guardarCorreosPrimaria(ips: string, texto: string, por: string) {
+export async function guardarCorreosPrimaria(ips: string, texto: string, por: string, whatsappTexto = '') {
+  const whatsapp = whatsappTexto.replace(/\D/g, '').replace(/^57(?=3\d{9}$)/, '');
+  if (whatsapp && !/^3\d{9}$/.test(whatsapp)) throw new Error('El WhatsApp debe ser un celular de 10 dígitos que empiece por 3');
   const correos = [...new Set(texto.split(/[,;\s]+/).map(c => c.trim().toLowerCase()).filter(Boolean))];
   const malo = correos.find(c => !CORREO.test(c));
   if (malo) throw new Error(`Correo inválido: ${malo}`);
   if (correos.length > 5) throw new Error('Máximo 5 correos');
   await actualizarJson<Directorio>(ARCHIVO_DIRECTORIO, () => ({}), d => {
-    if (correos.length) d[ips] = { correos, actualizado: new Date().toISOString(), por };
+    if (correos.length || whatsapp) d[ips] = { correos, ...(whatsapp ? { whatsapp } : {}), actualizado: new Date().toISOString(), por };
     else delete d[ips];
   });
 }
@@ -57,8 +59,20 @@ export async function ipsPrimariasConAviso(ruta?: string): Promise<IpsPrimaria[]
     grupos.set(primaria, [...(grupos.get(primaria) ?? []), aNino(c, avisado)]);
   }
   return [...grupos.entries()]
-    .map(([ips, ninos]) => ({ ips, correos: dir[ips]?.correos ?? [], ninos, pendientes: ninos.filter(n => !n.avisado).length }))
+    .map(([ips, ninos]) => ({ ips, correos: dir[ips]?.correos ?? [], whatsapp: dir[ips]?.whatsapp ?? '', ninos, pendientes: ninos.filter(n => !n.avisado).length, textoWhatsApp: textoWhatsAppPrimaria(ips, ninos) }))
     .sort((a, b) => b.pendientes - a.pendientes || b.ninos.length - a.ninos.length);
+}
+
+/** Mensaje de WhatsApp para la IPS primaria: solo cifras, sin nombres ni documentos (el detalle va por correo). */
+function textoWhatsAppPrimaria(ips: string, ninos: NinoAviso[]): string {
+  const rutas = [...new Set(ninos.map(n => nombreRuta(n.ruta)))].join(', ');
+  return [
+    'Dusakawi EPSI · Ruta de Alteraciones Nutricionales',
+    `Señor(a) ${ips}:`,
+    `${ninos.length} niño(s) de su población ingresaron a la Ruta de Alteraciones Nutricionales. Se les deben garantizar todas las actividades de la Ruta de Promoción y Mantenimiento de la Salud de acuerdo con su curso de vida (Resolución 3280 de 2018).`,
+    `Prestador de seguimiento: ${rutas}.`,
+    'El listado nominal se envía al correo institucional registrado. Por confidencialidad, este mensaje no incluye datos de los niños.',
+  ].join('\n');
 }
 
 function aNino(c: Caso, avisado: string | null): NinoAviso {

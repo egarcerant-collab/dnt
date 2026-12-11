@@ -417,13 +417,13 @@ export async function accionCorreosPrimaria(_prev: EstadoAccion, form: FormData)
     return { ok: false, mensaje: 'Esa IPS no corresponde a tus niños' };
   }
   try {
-    await guardarCorreosPrimaria(String(form.get('ips') ?? ''), String(form.get('correos') ?? ''), s.nombre);
+    await guardarCorreosPrimaria(String(form.get('ips') ?? ''), String(form.get('correos') ?? ''), s.nombre, String(form.get('whatsapp') ?? ''));
   } catch (e) {
     return { ok: false, mensaje: (e as Error).message };
   }
   revalidatePath('/notificaciones');
   revalidatePath('/prestador');
-  return { ok: true, mensaje: 'Correo guardado.' };
+  return { ok: true, mensaje: 'Contacto guardado.' };
 }
 
 export async function accionEnviarAvisoPrimaria(_prev: EstadoAccion, form: FormData): Promise<EstadoAccion> {
