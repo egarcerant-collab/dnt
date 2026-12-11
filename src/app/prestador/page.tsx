@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { Encabezado } from '@/components/encabezado';
 import { PanelPrestador } from '@/components/panel-prestador';
 import { ReportesNominales } from '@/components/reportes-nominales';
+import { AvisoPrimaria } from '@/components/aviso-primaria';
+import { ipsPrimariasConAviso } from '@/lib/dnt/aviso-primaria';
 import { gruposPrimerNivel } from '@/lib/dnt/reporte-nominal';
 import { SelectorIps } from '@/components/selector-ips';
 import Link from 'next/link';
@@ -47,6 +49,8 @@ export default async function VistaPrestador({ searchParams }: { searchParams: P
           </Link>
         )}
         <PanelPrestador key={ips} filas={filas} fechaCorte={base.fechaCorte} />
+        {/* El prestador notifica a las IPS de primera atención de sus niños (sin el Word del reporte nominal) */}
+        {ips && <AvisoPrimaria ips={await ipsPrimariasConAviso(ips)} prestador />}
         {/* Solo la EPSI ve y descarga el reporte nominal; el prestador no */}
         {ips && sesion.rol !== 'prestador' && <ReportesNominales grupos={await gruposPrimerNivel(ips)} mostrarRuta={false} />}
       </main>

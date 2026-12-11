@@ -59,16 +59,16 @@ function Fila({ p }: { p: IpsPrimaria }) {
 }
 
 /** Aviso a las IPS de atención primaria distintas del prestador de la ruta DNT. */
-export function AvisoPrimaria({ ips }: { ips: IpsPrimaria[] }) {
+export function AvisoPrimaria({ ips, prestador }: { ips: IpsPrimaria[]; prestador?: boolean }) {
   const [eTodos, accionTodos, enviando] = useActionState<EstadoAccion, FormData>(accionEnviarAvisoPrimaria, null);
   const pendientes = ips.reduce((t, p) => t + p.pendientes, 0);
   return (
     <section className="tarjeta overflow-x-auto">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 p-4">
         <div>
-          <h2 className="font-semibold">Aviso a la IPS de atención primaria</h2>
+          <h2 className="font-semibold">{prestador ? 'Notificar a las IPS de primera atención' : 'Aviso a la IPS de atención primaria'}</h2>
           <p className="max-w-3xl text-sm text-slate-500">
-            Niños cuya IPS de atención primaria (columna AX) es distinta del prestador de la ruta DNT. Se le informa a esa IPS que el niño ingresó a la Ruta
+            {prestador ? 'Sus niños cuya IPS de primera atención es otra institución.' : 'Niños cuya IPS de atención primaria (columna AX o, si está vacía, la IPSI de primer nivel) es distinta del prestador de la ruta DNT.'} Se le informa a esa IPS que el niño ingresó a la Ruta
             de Alteraciones Nutricionales y que debe garantizarle las actividades de la Ruta de Promoción y Mantenimiento de la Salud según su curso de vida.
             Es un correo aparte: el resumen al prestador de la ruta no cambia. Los pendientes se envían también automáticamente cada lunes.
           </p>

@@ -41,12 +41,17 @@ export async function guardarCorreosPrimaria(ips: string, texto: string, por: st
   });
 }
 
-/** Niños cuya IPS de atención primaria es distinta del prestador de la ruta, agrupados por IPS primaria. */
-export async function ipsPrimariasConAviso(): Promise<IpsPrimaria[]> {
+/**
+ * Niños cuya IPS de atención primaria es distinta del prestador de la ruta, agrupados por IPS primaria.
+ * IPS primaria: la de la columna AX; si está vacía, la IPSI de primer nivel de la base (columna X original).
+ * Con `ruta`, solo los niños de ese prestador de seguimiento.
+ */
+export async function ipsPrimariasConAviso(ruta?: string): Promise<IpsPrimaria[]> {
   const [base, dir, avisos] = await Promise.all([obtenerBase(), leerDirectorio(), getStore().leer<Avisos>(ARCHIVO_AVISOS).then(a => a ?? {})]);
   const grupos = new Map<string, NinoAviso[]>();
   for (const c of base.casos) {
-    const primaria = ipsCanonica(c.ipsAtencionPrimaria);
+    if (ruta && c.ipsSeguimiento !== ruta) continue;
+    const primaria = ipsCanonica(c.ipsAtencionPrimaria) || ipsCanonica(c.ipsPrimerNivel);
     if (!primaria || primaria === c.ipsSeguimiento || ['FALLECIDO', 'DESCARTADO'].includes(c.estado)) continue;
     const avisado = avisos[c.id]?.filter(a => a.ips === primaria).at(-1)?.fecha ?? null;
     grupos.set(primaria, [...(grupos.get(primaria) ?? []), aNino(c, avisado)]);
@@ -89,8 +94,8 @@ function correoAviso(ips: string, ninos: NinoAviso[]) {
  * Envía el aviso a una IPS primaria (o a todas las que tengan correo).
  * Por defecto solo los niños aún no avisados; con reenviar=true, todos los de esa IPS.
  */
-export async function enviarAvisosPrimaria(opciones: { ips?: string; reenviar?: boolean } = {}) {
-  const lista = (await ipsPrimariasConAviso()).filter(p => !opciones.ips || p.ips === opciones.ips);
+export async function enviarAvisosPrimaria(opciones: { ips?: string; reenviar?: boolean; ruta?: string } = {}) {
+  const lista = (await ipsPrimariasConAviso(opciones.ruta)).filter(p => !opciones.ips || p.ips === opciones.ips);
   const resultados: { ips: string; ok: boolean; ninos: number; motivo?: string }[] = [];
   for (const p of lista) {
     const ninos = opciones.reenviar ? p.ninos : p.ninos.filter(n => !n.avisado);

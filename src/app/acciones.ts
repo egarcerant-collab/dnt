@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { casoVigente, eliminarCaso, moverCaso, restaurarCaso } from '@/lib/dnt/ajustes';
 import { descartarPre, incorporarPre, reabrirPre, verificarPre } from '@/lib/dnt/preregistro';
 import { restablecerConToken, solicitarRecuperacion } from '@/lib/recuperacion';
-import { enviarAvisosPrimaria, guardarCorreosPrimaria } from '@/lib/dnt/aviso-primaria';
+import { enviarAvisosPrimaria, guardarCorreosPrimaria, ipsPrimariasConAviso } from '@/lib/dnt/aviso-primaria';
 import { guardarFirma, quitarFirma } from '@/lib/firmas';
 import { enviarMensaje, type TipoMensaje } from '@/lib/dnt/mensajes';
 import { avisarMensajeIps, enviarInformes } from '@/lib/dnt/informe-ips';
@@ -411,22 +411,29 @@ export async function accionRestablecerClave(_prev: EstadoAccion, form: FormData
 
 export async function accionCorreosPrimaria(_prev: EstadoAccion, form: FormData): Promise<EstadoAccion> {
   const s = await getSesion();
-  if (!s || !esEpsi(s.rol)) return { ok: false, mensaje: 'No autorizado' };
+  if (!s || (!esEpsi(s.rol) && s.rol !== 'prestador')) return { ok: false, mensaje: 'No autorizado' };
+  // El prestador solo registra correos de las IPS primarias de sus propios niños
+  if (s.rol === 'prestador' && !(await ipsPrimariasConAviso(s.ips)).some(p => p.ips === String(form.get('ips') ?? ''))) {
+    return { ok: false, mensaje: 'Esa IPS no corresponde a tus niños' };
+  }
   try {
     await guardarCorreosPrimaria(String(form.get('ips') ?? ''), String(form.get('correos') ?? ''), s.nombre);
   } catch (e) {
     return { ok: false, mensaje: (e as Error).message };
   }
   revalidatePath('/notificaciones');
+  revalidatePath('/prestador');
   return { ok: true, mensaje: 'Correo guardado.' };
 }
 
 export async function accionEnviarAvisoPrimaria(_prev: EstadoAccion, form: FormData): Promise<EstadoAccion> {
   const s = await getSesion();
-  if (!s || !esEpsi(s.rol)) return { ok: false, mensaje: 'No autorizado' };
+  if (!s || (!esEpsi(s.rol) && s.rol !== 'prestador')) return { ok: false, mensaje: 'No autorizado' };
   const ips = String(form.get('ips') ?? '') || undefined;
-  const r = await enviarAvisosPrimaria({ ips, reenviar: form.get('reenviar') === 'si' });
+  // El prestador solo notifica sobre sus propios niños
+  const r = await enviarAvisosPrimaria({ ips, reenviar: form.get('reenviar') === 'si', ruta: s.rol === 'prestador' ? s.ips : undefined });
   revalidatePath('/notificaciones');
+  revalidatePath('/prestador');
   if (!r.length) return { ok: false, mensaje: 'No hay niños pendientes de aviso.' };
   const ok = r.filter(x => x.ok);
   const fallas = r.filter(x => !x.ok);
