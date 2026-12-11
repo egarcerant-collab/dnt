@@ -1,6 +1,7 @@
 import 'server-only';
 import { aplicarAjuste, leerAjustes } from './ajustes';
 import { leerExcel, norm } from './excel-source';
+import { semaforoCaso } from './filtros';
 import { casosFuente } from './fuente';
 import { actualizarJson, getStore } from './store';
 import { hoyColombia } from '../fecha';
@@ -32,14 +33,17 @@ export function ultimoControl(c: Caso): Control | null {
 /** hayCruce: la base trae la hoja SIVIGILA (SEM xx); sin ella no se generan alertas de cruce. */
 function calcularAlertas(c: Caso, corte: string, hayCruce: boolean): TipoAlerta[] {
   const a: TipoAlerta[] = [];
-  const abierto = !ESTADOS_CERRADOS.includes(c.estado);
+  // Cerrado: por estado o por semáforo (color del libro). Un recuperado puede seguir recibiendo controles, pero sin alertas de seguimiento
+  const sem = semaforoCaso(c).clave;
+  const cerradoSem = sem === 'RECUPERADO' || sem === 'FALLECIDO' || sem === 'DESCARTADO';
+  const abierto = !ESTADOS_CERRADOS.includes(c.estado) && !cerradoSem;
   const ultimo = ultimoControl(c);
   const desdeNotif = dias(c.fechaNotificacion, corte);
 
   if (abierto && c.controles.length === 0 && desdeNotif != null && desdeNotif > DIAS_SIN_CONTROL) a.push('SIN_CONTROL_4_SEMANAS');
   else if (abierto && ultimo && (dias(ultimo.fecha, corte) ?? 0) > DIAS_CONTROL_VENCIDO) a.push('CONTROL_VENCIDO');
   if (hayCruce && c.estado === 'FALLECIDO' && c.condicionFinalSivigila !== '2') a.push('FALLECIDO_SIN_AJUSTE_SIVIGILA');
-  if (c.estado === 'SIN DILIGENCIAR') a.push('SIN_ESTADO');
+  if (c.estado === 'SIN DILIGENCIAR' && !cerradoSem) a.push('SIN_ESTADO');
   // Alerta POSIBLE_RECUPERADO desactivada a solicitud de la EPSI (no se muestra)
   if (hayCruce && !c.enSivigila) a.push('NO_CRUZA_SIVIGILA');
   return a;

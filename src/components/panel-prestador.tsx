@@ -159,7 +159,7 @@ export function PanelPrestador({ filas: todas, fechaCorte }: { filas: FilaCaso[]
                       {f.ultimoControl ? (
                         <>
                           {formatoFecha(f.ultimoControl)}
-                          <span className={`block text-xs ${d != null && d > 14 ? 'font-semibold text-red-600' : 'text-slate-500'}`}>hace {d} días</span>
+                          <span className={`block text-xs ${d != null && d > 14 && !['RECUPERADO', 'FALLECIDO', 'DESCARTADO'].includes(f.semaforo) ? 'font-semibold text-red-600' : 'text-slate-500'}`}>hace {d} días</span>
                         </>
                       ) : (
                         <span className="text-xs font-semibold text-red-600">Sin controles</span>
